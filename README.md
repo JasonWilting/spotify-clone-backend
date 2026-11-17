@@ -18,3 +18,29 @@ Voeg bij **Run → Edit Configurations → Environment variables** de variabelen
 Probeer [zoeken op Daft Punk](http://localhost:8080/api/tracks/search?q=Daft%20Punk). Dit endpoint geeft maximaal tien resultaten voor de Nederlandse markt terug. De backend vraagt zelf een Spotify-token aan en geeft de catalogusgegevens als JSON door.
 
 De frontend mag standaard aanvragen sturen vanaf `http://localhost:3000`. Stel `FRONTEND_ORIGIN` in de runconfiguratie in als je Next.js-app op een ander adres draait.
+
+## Database en projectstructuur
+
+Start de backend vanuit de map met `pom.xml`. Spring Boot opent daar de lokale H2-database `data/spotify-clone.mv.db`. Hibernate maakt de tabellen `playlists` en `liked_tracks` aan en werkt lokaal het schema bij. Gegevens blijven bewaard bij een herstart. De integratietests gebruiken een H2-database in het geheugen.
+
+De Java-packages staan onder `nl.spotifyclone.backend`.
+
+| Package | Verantwoordelijkheid |
+| --- | --- |
+| `controller` | HTTP-endpoints en validatie van requestparameters |
+| `service` | Logica van de applicatie, zoals het normaliseren van zoektermen |
+| `client` | HTTP-verkeer met Spotify, inclusief tokenbeheer |
+| `client.dto` | Gegevens die de Spotify-client ontvangt, zoals het tokenantwoord |
+| `model` | JPA-entiteiten voor playlists en gelikete nummers |
+| `repository` | Spring Data-interfaces voor databasebewerkingen |
+
+`PlaylistRepository` kan playlists opslaan en ophalen.
+
+## Gelikete nummers
+
+Klik in de zoekresultaten op **Like**. Onder **Gelikete nummers** staan de opgeslagen nummers, met de nieuwste bovenaan. Via **Unlike** in het overzicht of de zoekresultaten verwijder je een nummer uit je lijst. De browser bewaart een willekeurige bibliotheeksleutel lokaal en stuurt die mee als `X-Library-Id`. Gebruik hetzelfde browserprofiel en frontendadres om na een herstart dezelfde bibliotheek terug te zien.
+
+- `PUT /api/liked-tracks/{spotifyId}` slaat een Spotify-ID op. Herhaalde verzoeken leveren één like op.
+- `DELETE /api/liked-tracks/{spotifyId}` verwijdert de like uit de betreffende bibliotheek. Ook als de like al weg is geeft het endpoint `204 No Content` terug.
+- `GET /api/liked-tracks` geeft de opgeslagen Spotify-ID's terug.
+- `GET /api/tracks/{spotifyId}` haalt de titel, artiest en cover op uit Spotify. De database bewaart de bibliotheeksleutel en track-ID.
