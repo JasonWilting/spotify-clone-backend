@@ -2,6 +2,10 @@
 
 Spring Boot-backend voor de Spotify-clone. Het project gebruikt Java 21 en de Maven Wrapper.
 
+## Volledige applicatie met Docker
+
+Start vanuit deze map met `docker compose up -d --build --wait`. Frontend, backend en SQL Server draaien samen. Zie [DOCKER.md](DOCKER.md) voor instellingen en SSMS.
+
 ## Starten in IntelliJ IDEA
 
 1. Kies **File → Open** en open de map met `pom.xml` als Maven-project.
@@ -21,8 +25,19 @@ De frontend mag standaard aanvragen sturen vanaf `http://localhost:3000`. Stel `
 
 ## Database en projectstructuur
 
-Start de backend vanuit de map met `pom.xml`. Spring Boot opent daar de lokale H2-database `data/spotify-clone.mv.db`. Hibernate maakt de tabellen `playlists` en `liked_tracks` aan en werkt lokaal het schema bij. Gegevens blijven bewaard bij een herstart. De integratietests gebruiken een H2-database in het geheugen.
+De applicatie gebruikt Microsoft SQL Server 2022 via Docker en Hibernate ORM. De bestaande H2-integratietests draaien in het geheugen.
 
+1. Start Docker Desktop met Linux-containers.
+2. Kopieer bij een nieuwe clone `.env.example` naar `.env` en kies een sterk wachtwoord voor `DB_PASSWORD`. In de oorspronkelijke werkmap is al een lokaal wachtwoord aangemaakt.
+3. Voer vanuit de backendmap `powershell -ExecutionPolicy Bypass -File .\Start-Database.ps1` uit. Dit start SQL Server en maakt `spotify_clone` aan. Een Docker-volume bewaart de database bij containerherstarts.
+4. Zet in de IntelliJ-runconfiguratie `DB_PASSWORD` op de waarde uit `.env`. De overige standaardwaarden zijn server `localhost:1433`, database `spotify_clone` en gebruikersnaam `sa`. Spring Boot leest het bestand `.env` niet automatisch.
+5. Herlaad Maven en start de backend. Hibernate maakt de tabellen aan.
+
+In SSMS kies je **Database Engine**, server **localhost,1433**, **SQL Server Authentication**, gebruiker **sa** en het wachtwoord uit `.env`. Schakel voor deze lokale container **Trust server certificate** in. Open daarna **Databases → spotify_clone → Tables**.
+
+`DB_URL` en `DB_USERNAME` kunnen de standaardverbinding overschrijven. De lokale JDBC-URL gebruikt TLS met `trustServerCertificate=true` voor het zelfondertekende containercertificaat. Gebruik voor een externe server een eigen `DB_URL` met certificaatvalidatie.
+
+De bestaande accounts en persoonlijke likes zijn in deze werkmap overgezet naar SQL Server. Het eerdere H2-bestand staat in `data/spotify-clone.mv.db`.
 De Java-packages staan onder `nl.spotifyclone.backend`.
 
 | Package | Verantwoordelijkheid |

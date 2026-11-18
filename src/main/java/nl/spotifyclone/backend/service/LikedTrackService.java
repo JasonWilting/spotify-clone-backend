@@ -1,7 +1,6 @@
 package nl.spotifyclone.backend.service;
 
 import java.util.List;
-import java.util.UUID;
 
 import nl.spotifyclone.backend.model.LikedTrack;
 import nl.spotifyclone.backend.repository.LikedTrackRepository;
@@ -16,23 +15,23 @@ public class LikedTrackService {
         this.tracks = tracks;
     }
 
-    public List<String> findAll(UUID libraryId) {
-        return tracks.findSpotifyIds(libraryId);
+    public List<String> findAll(Long userId) {
+        return tracks.findSpotifyIds(userId);
     }
 
-    public void remove(UUID libraryId, String spotifyId) {
-        tracks.removeFromLibrary(libraryId, spotifyId);
+    public void remove(Long userId, String spotifyId) {
+        tracks.removeFromLibrary(userId, spotifyId);
     }
 
-    public void save(UUID libraryId, String spotifyId) {
-        if (tracks.existsByLibraryIdAndSpotifyId(libraryId, spotifyId)) {
+    public void save(Long userId, String spotifyId) {
+        if (tracks.existsByUserIdAndSpotifyId(userId, spotifyId)) {
             return;
         }
         try {
-            tracks.saveAndFlush(new LikedTrack(libraryId, spotifyId));
+            tracks.saveAndFlush(new LikedTrack(userId, spotifyId));
         } catch (DataIntegrityViolationException exception) {
             // A concurrent PUT may have saved the same track while this request was inserting it.
-            if (!tracks.existsByLibraryIdAndSpotifyId(libraryId, spotifyId)) {
+            if (!tracks.existsByUserIdAndSpotifyId(userId, spotifyId)) {
                 throw exception;
             }
         }
