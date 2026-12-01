@@ -29,6 +29,74 @@ class PlaylistTests {
     }
 
     @Test
+    void removesOnlyFromOwnedPlaylistAndCanRepeatRemoval() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        var owner = register(mvc);
+        var other = register(mvc);
+        var playlist = playlists.saveAndFlush(new nl.spotifyclone.backend.model.Playlist(
+                (Long) owner.getAttribute("userId"), "Favorieten"));
+        var second = playlists.saveAndFlush(new nl.spotifyclone.backend.model.Playlist(
+                (Long) owner.getAttribute("userId"), "Onderweg"));
+        String track = "11dFghVXANMlKmJXsNCbNl";
+        String path = "/api/playlists/" + playlist.getId() + "/tracks/" + track;
+        String secondPath = "/api/playlists/" + second.getId() + "/tracks/" + track;
+        mvc.perform(put(path).session(owner)).andExpect(status().isNoContent());
+        mvc.perform(put(secondPath).session(owner)).andExpect(status().isNoContent());
+        mvc.perform(delete(path)).andExpect(status().isUnauthorized());
+        mvc.perform(delete(path).session(other)).andExpect(status().isNotFound());
+        mvc.perform(delete(path).session(owner).header("Origin", "https://other.example"))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/playlists/" + playlist.getId() + "/tracks/invalid").session(owner))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/playlists/tracks/" + track + "/memberships").session(other))
+                .andExpect(content().json("[]"));
+        mvc.perform(get("/api/playlists/tracks/" + track + "/memberships").session(owner))
+                .andExpect(jsonPath("$.length()").value(2));
+        for (int i = 0; i < 2; i++) mvc.perform(delete(path).session(owner)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/playlists/" + playlist.getId() + "/tracks").session(owner))
+                .andExpect(content().json("[]"));
+        mvc.perform(get("/api/playlists/" + second.getId() + "/tracks").session(owner))
+                .andExpect(content().json("[\"" + track + "\"]"));
+        mvc.perform(get("/api/playlists/tracks/" + track + "/memberships").session(owner))
+                .andExpect(content().json("[" + second.getId() + "]"));
+    }
+
+    @Test
+    void addsTracksOnceAndRestrictsReadingAndWritingToOwner() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        var owner = register(mvc);
+        var other = register(mvc);
+        var playlist = playlists.saveAndFlush(new nl.spotifyclone.backend.model.Playlist(
+                (Long) owner.getAttribute("userId"), "Favorieten"));
+        var second = playlists.saveAndFlush(new nl.spotifyclone.backend.model.Playlist(
+                (Long) owner.getAttribute("userId"), "Onderweg"));
+        String path = "/api/playlists/" + playlist.getId() + "/tracks";
+        String track = "11dFghVXANMlKmJXsNCbNl";
+        mvc.perform(get(path).session(owner)).andExpect(content().json("[]"));
+        mvc.perform(put(path + "/" + track)).andExpect(status().isUnauthorized());
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        mvc.perform(put(path + "/" + track).session(other)).andExpect(status().isNotFound());
+        mvc.perform(get(path).session(other)).andExpect(status().isNotFound());
+        mvc.perform(put(path + "/invalid").session(owner)).andExpect(status().isBadRequest());
+        mvc.perform(put(path + "/" + track).session(owner).header("Origin", "https://other.example"))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/api/playlists/9223372036854775807/tracks/" + track).session(owner))
+                .andExpect(status().isNotFound());
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(put(path + "/" + track).session(owner)).andExpect(status().isNoContent());
+        }
+        mvc.perform(get(path).session(owner)).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(content().json("[\"" + track + "\"]"));
+        mvc.perform(get("/api/playlists/" + second.getId() + "/tracks").session(owner))
+                .andExpect(content().json("[]"));
+        mvc.perform(put("/api/playlists/" + second.getId() + "/tracks/" + track).session(owner))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/playlists/" + second.getId() + "/tracks").session(owner))
+                .andExpect(content().json("[\"" + track + "\"]"));
+    }
+
+    @Test
     void createsPersistsAndListsOnlyOwnPlaylistsNewestFirst() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).build();
         var owner = register(mvc);
