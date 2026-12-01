@@ -17,11 +17,25 @@ public class Playlist {
     @Column(nullable = false)
     private String name;
 
+    // Nullable for existing playlists created before account ownership was introduced.
+    // The creation use case always supplies an owner; legacy rows are never listed.
+    @Column(name = "user_id")
+    private Long userId;
+
     protected Playlist() {
     }
 
     public Playlist(String name) {
         this.name = name;
+    }
+
+    public Playlist(Long userId, String name) {
+        this.userId = userId;
+        this.name = name;
+    }
+
+    public Long getUserId() {
+        return userId;
     }
 
     public Long getId() {

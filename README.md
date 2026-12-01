@@ -51,6 +51,16 @@ De Java-packages staan onder `nl.spotifyclone.backend`.
 
 `PlaylistRepository` kan playlists opslaan en ophalen.
 
+## Playlists maken
+
+Open na het inloggen **Playlists** en vul een naam van 1 tot 255 tekens in. De nieuwe lege playlist verschijnt bovenaan je persoonlijke overzicht en blijft na herladen beschikbaar.
+
+- `POST /api/playlists` met JSON `{ "name": "Onderweg" }` maakt een playlist voor het ingelogde account en geeft `201` met ID en naam terug.
+- `GET /api/playlists` geeft alleen de eigen playlists terug, nieuwste eerst.
+- Beide endpoints vereisen een geldige sessiecookie. De backend bepaalt de eigenaar; ongeldige namen geven `400`.
+
+De implementatie gebruikt `CreatePlaylistUseCase` en `ListPlaylistsUseCase`. Zie [de use cases](docs/playlist-use-cases.md) voor de scenario’s en opslag van bestaande playlists zonder eigenaar.
+
 ## Gelikete nummers
 
 Klik in de zoekresultaten op **Like**. Onder **Gelikete nummers** staan de opgeslagen nummers, met de nieuwste bovenaan. Via **Unlike** in het overzicht of de zoekresultaten verwijder je een nummer uit je lijst. De browser bewaart een willekeurige bibliotheeksleutel lokaal en stuurt die mee als `X-Library-Id`. Gebruik hetzelfde browserprofiel en frontendadres om na een herstart dezelfde bibliotheek terug te zien.
