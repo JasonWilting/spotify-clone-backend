@@ -2,16 +2,16 @@ package nl.spotifyclone.backend.service;
 
 import java.util.List;
 
-import nl.spotifyclone.backend.model.LikedTrack;
-import nl.spotifyclone.backend.repository.LikedTrackRepository;
+import nl.spotifyclone.backend.model.Liked;
+import nl.spotifyclone.backend.repository.LikedRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @Service
-public class LikedTrackService {
-    private final LikedTrackRepository tracks;
+public class LikedService {
+    private final LikedRepository tracks;
 
-    public LikedTrackService(LikedTrackRepository tracks) {
+    public LikedService(LikedRepository tracks) {
         this.tracks = tracks;
     }
 
@@ -28,7 +28,7 @@ public class LikedTrackService {
             return;
         }
         try {
-            tracks.saveAndFlush(new LikedTrack(userId, spotifyId));
+            tracks.saveAndFlush(new Liked(userId, spotifyId));
         } catch (DataIntegrityViolationException exception) {
             // A concurrent PUT may have saved the same track while this request was inserting it.
             if (!tracks.existsByUserIdAndSpotifyId(userId, spotifyId)) {

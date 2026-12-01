@@ -4,10 +4,10 @@ import nl.spotifyclone.backend.client.SpotifyClient;
 import org.springframework.stereotype.Service;
 
 @Service
-public class TrackSearchService {
+public class SearchService {
     private final SpotifyClient spotify;
 
-    public TrackSearchService(SpotifyClient spotify) {
+    public SearchService(SpotifyClient spotify) {
         this.spotify = spotify;
     }
 

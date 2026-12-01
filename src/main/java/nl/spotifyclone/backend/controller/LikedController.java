@@ -2,7 +2,7 @@ package nl.spotifyclone.backend.controller;
 
 import java.util.List;
 
-import nl.spotifyclone.backend.service.LikedTrackService;
+import nl.spotifyclone.backend.service.LikedService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,10 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @CrossOrigin(origins = "${app.frontend-origin}", allowCredentials = "true")
 @RequestMapping("/api/liked-tracks")
-class LikedTrackController {
-    private final LikedTrackService tracks;
+class LikedController {
+    private final LikedService tracks;
 
-    LikedTrackController(LikedTrackService tracks) {
+    LikedController(LikedService tracks) {
         this.tracks = tracks;
     }
 

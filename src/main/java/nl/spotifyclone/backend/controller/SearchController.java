@@ -1,6 +1,6 @@
 package nl.spotifyclone.backend.controller;
 
-import nl.spotifyclone.backend.service.TrackSearchService;
+import nl.spotifyclone.backend.service.SearchService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -13,10 +13,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @CrossOrigin(origins = "${app.frontend-origin}")
-class SpotifyController {
-    private final TrackSearchService trackSearch;
+class SearchController {
+    private final SearchService trackSearch;
 
-    SpotifyController(TrackSearchService trackSearch) {
+    SearchController(SearchService trackSearch) {
         this.trackSearch = trackSearch;
     }
 

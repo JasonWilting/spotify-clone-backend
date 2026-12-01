@@ -6,7 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import nl.spotifyclone.backend.repository.AppUserRepository;
+import nl.spotifyclone.backend.repository.UserRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -17,7 +17,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class AuthTests {
     @Autowired WebApplicationContext context;
-    @Autowired AppUserRepository users;
+    @Autowired
+    UserRepository users;
 
     @Test
     void registersHashesPasswordsLogsInAndInvalidatesSession() throws Exception {

@@ -2,8 +2,8 @@ package nl.spotifyclone.backend.controller;
 
 import java.util.Locale;
 import jakarta.servlet.http.HttpServletRequest;
-import nl.spotifyclone.backend.model.AppUser;
-import nl.spotifyclone.backend.repository.AppUserRepository;
+import nl.spotifyclone.backend.model.User;
+import nl.spotifyclone.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -15,13 +15,13 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "${app.frontend-origin}", allowCredentials = "true")
 public class AuthController {
-    private final AppUserRepository users;
+    private final UserRepository users;
     private final String frontendOrigin;
     private final Pbkdf2PasswordEncoder passwords =
             Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
     private final String dummyHash = passwords.encode("TimingCheck123");
 
-    public AuthController(AppUserRepository users,
+    public AuthController(UserRepository users,
                           @Value("${app.frontend-origin}") String frontendOrigin) {
         this.users = users;
         this.frontendOrigin = frontendOrigin;
@@ -41,7 +41,7 @@ public class AuthController {
             throw error(HttpStatus.BAD_REQUEST, "Gebruik 8 tot 256 tekens met minstens één hoofdletter en één cijfer.");
         }
         try {
-            AppUser user = users.saveAndFlush(new AppUser(input.username().strip(), email, passwords.encode(password)));
+            User user = users.saveAndFlush(new User(input.username().strip(), email, passwords.encode(password)));
             return startSession(user, request);
         } catch (DataIntegrityViolationException exception) {
             throw error(HttpStatus.CONFLICT, "Dit e-mailadres is al geregistreerd.");
@@ -55,7 +55,7 @@ public class AuthController {
         if (input.password() == null || input.password().length() > 256) {
             throw error(HttpStatus.UNAUTHORIZED, "E-mailadres of wachtwoord is onjuist.");
         }
-        AppUser user = users.findByEmail(email).orElse(null);
+        User user = users.findByEmail(email).orElse(null);
         boolean matches = passwords.matches(input.password(), user == null ? dummyHash : user.getPasswordHash());
         if (user == null || !matches) {
             throw error(HttpStatus.UNAUTHORIZED, "E-mailadres of wachtwoord is onjuist.");
@@ -80,7 +80,7 @@ public class AuthController {
         if (session != null) session.invalidate();
     }
 
-    private UserResponse startSession(AppUser user, HttpServletRequest request) {
+    private UserResponse startSession(User user, HttpServletRequest request) {
         var previous = request.getSession(false);
         if (previous != null) previous.invalidate();
         request.getSession(true).setAttribute("userId", user.getId());
@@ -102,7 +102,7 @@ public class AuthController {
         return email.strip().toLowerCase(Locale.ROOT);
     }
 
-    private UserResponse response(AppUser user) {
+    private UserResponse response(User user) {
         return new UserResponse(user.getId(), user.getUsername(), user.getEmail());
     }
 

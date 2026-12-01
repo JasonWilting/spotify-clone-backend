@@ -11,7 +11,7 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(name = "user_liked_tracks", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "spotify_id"}))
-public class LikedTrack {
+public class Liked {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -22,10 +22,10 @@ public class LikedTrack {
     @Column(name = "spotify_id", length = 22, nullable = false, updatable = false)
     private String spotifyId;
 
-    protected LikedTrack() {
+    protected Liked() {
     }
 
-    public LikedTrack(Long userId, String spotifyId) {
+    public Liked(Long userId, String spotifyId) {
         this.userId = userId;
         this.spotifyId = spotifyId;
     }

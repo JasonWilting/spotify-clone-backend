@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "app_users")
-public class AppUser {
+public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -15,9 +15,9 @@ public class AppUser {
     @Column(nullable = false)
     private String passwordHash;
 
-    protected AppUser() {}
+    protected User() {}
 
-    public AppUser(String username, String email, String passwordHash) {
+    public User(String username, String email, String passwordHash) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
