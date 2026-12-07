@@ -1,0 +1,4 @@
+# Use together with compose.yaml. --no-build keeps the tested registry image.
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?Run Update-Backend.ps1 with a published digest}

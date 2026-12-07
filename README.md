@@ -69,3 +69,7 @@ Klik in de zoekresultaten op **Like**. Onder **Gelikete nummers** staan de opges
 - `DELETE /api/liked-tracks/{spotifyId}` verwijdert de like uit de betreffende bibliotheek. Ook als de like al weg is geeft het endpoint `204 No Content` terug.
 - `GET /api/liked-tracks` geeft de opgeslagen Spotify-ID's terug.
 - `GET /api/tracks/{spotifyId}` haalt de titel, artiest en cover op uit Spotify. De database bewaart de bibliotheeksleutel en track-ID.
+
+## CI/CD voor lokaal gebruik
+
+GitHub Actions controleert wijzigingen en publiceert na een geslaagde merge naar main een backendimage. Je kiest zelf wanneer je die versie lokaal start. Zie [CI/CD instellen en lokaal gebruiken](docs/CICD.md).
