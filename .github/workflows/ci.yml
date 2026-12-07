@@ -1,0 +1,77 @@
+name: Backend CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, tests and quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Clean build, unit tests, H2 integration tests and Checkstyle
+        run: bash mvnw --batch-mode --no-transfer-progress clean verify
+      - name: Save test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            target/checkstyle-result.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+  container:
+    name: Docker and SQL Server integration
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMPOSE_PROJECT_NAME: spotify-backend-ci
+      # Disposable CI database only; never use local or production credentials.
+      CI_DB_PASSWORD: Ci-Only-Sql2026!Temp
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image and start isolated SQL Server and backend
+        run: docker compose -f compose.ci.yaml up -d --build --wait --wait-timeout 240
+      - name: Verify authentication and Hibernate persistence through the API
+        run: bash scripts/smoke-test.sh http://127.0.0.1:18080
+      - name: Publish tested image on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA}"
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag spotify-backend-ci "$image"
+          docker push "$image"
+          reference=$(docker inspect --format='{{index .RepoDigests 0}}' "$image")
+          digest=${reference##*@}
+          echo '### Lokale release' >> "$GITHUB_STEP_SUMMARY"
+          echo "Image: $reference" >> "$GITHUB_STEP_SUMMARY"
+          echo "Start lokaal vanuit de backendmap: ./Update-Backend.ps1 -Digest $digest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save container logs on failure
+        if: failure()
+        run: docker compose -f compose.ci.yaml logs --no-color --tail 200
+      - name: Remove disposable CI containers
+        if: always()
+        run: docker compose -f compose.ci.yaml down --volumes --remove-orphans
